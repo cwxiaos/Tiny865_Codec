@@ -54,6 +54,7 @@ jobs:
       - name: Build libv4l2_codec2_components
         run: |
           cd ~/aosp
+          rm -f art/test/Android.bp
           source build/envsetup.sh
           lunch aosp_arm64-userdebug
           m libv4l2_codec2_components -j$(nproc)
