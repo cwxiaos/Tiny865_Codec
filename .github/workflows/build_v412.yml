@@ -55,8 +55,22 @@ jobs:
         run: |
           cd ~/aosp
           rm -rf art/test art/imgdiag
-          find frameworks libcore packages -name "*.bp" -exec sed -i '/unsafe_ignore_missing_latest_api:/d' {} + 2>/dev/null || true
-          find frameworks libcore packages -name "*.bp" -exec sed -i '/java_sdk_library {/a \    unsafe_ignore_missing_latest_api: true,' {} + 2>/dev/null || true
+          python3 -c '
+          import glob, re
+          for root in ("frameworks", "libcore", "packages"):
+              for path in glob.glob(f"{root}/**/*.bp", recursive=True):
+                  with open(path, "r", encoding="utf-8", errors="ignore") as f:
+                      text = f.read()
+                  def repl(m):
+                      block = m.group(0)
+                      if "unsafe_ignore_missing_latest_api" in block:
+                          return block
+                      return block.replace("java_sdk_library {", "java_sdk_library {\n    unsafe_ignore_missing_latest_api: true,", 1)
+                  patched = re.sub(r"java_sdk_library\s*\{[^{}]*\}", repl, text)
+                  if patched != text:
+                      with open(path, "w", encoding="utf-8") as f:
+                          f.write(patched)
+          '
           export ALLOW_MISSING_DEPENDENCIES=true
           source build/envsetup.sh
           lunch aosp_arm64-userdebug
