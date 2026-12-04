@@ -54,7 +54,8 @@ jobs:
       - name: Build libv4l2_codec2_components
         run: |
           cd ~/aosp
-          rm -f art/test/Android.bp
+          rm -rf art/test art/imgdiag
+          export ALLOW_MISSING_DEPENDENCIES=true
           source build/envsetup.sh
           lunch aosp_arm64-userdebug
           m libv4l2_codec2_components -j$(nproc)
