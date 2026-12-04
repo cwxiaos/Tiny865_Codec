@@ -37,8 +37,11 @@ jobs:
           PROJECTS=$(python3 -c '
           import xml.etree.ElementTree as ET, re
           tree = ET.parse(".repo/manifests/default.xml")
-          skip = re.compile(r"^(cts/|test/|developers/|docs/|pdk/|sdk/|packages/apps/|packages/inputmethods/|packages/providers/|packages/screensavers/|packages/wallpapers/|prebuilts/android-emulator|prebuilts/check|prebuilts/devtools|prebuilts/fuchsia_sdk|prebuilts/gradle-plugin|prebuilts/jdk/jdk8|prebuilts/jdk/jdk9|prebuilts/maven_repo|prebuilts/qemu-kernel|prebuilts/sdk|prebuilts/studio|external/chromium-webview|external/deqp|external/mesa3d|external/swiftshader|external/tensorflow|external/v8|external/vulkan-validation-layers|external/webrtc|toolchain/)")
+          skip = re.compile(r"^(cts/|test/|developers/|docs/|pdk/|sdk/|tools/adt/|tools/base|tools/build|tools/external/|tools/idea|tools/loganalysis|tools/motodev|tools/studio|tools/swt|tools/test|tools/tradefederation|packages/apps/|packages/inputmethods/|packages/providers/|packages/screensavers/|packages/wallpapers/|prebuilts/android-emulator|prebuilts/check|prebuilts/devtools|prebuilts/fuchsia_sdk|prebuilts/gradle-plugin|prebuilts/jdk/jdk8|prebuilts/jdk/jdk9|prebuilts/maven_repo|prebuilts/qemu-kernel|prebuilts/sdk|prebuilts/studio|external/chromium-webview|external/deqp|external/mesa3d|external/swiftshader|external/tensorflow|external/v8|external/vulkan-validation-layers|external/webrtc|toolchain/)")
           for p in tree.findall(".//project"):
+              groups = p.get("groups", "")
+              if "notdefault" in groups:
+                  continue
               path = p.get("path") or p.get("name")
               if path and not skip.match(path):
                   print(path)
