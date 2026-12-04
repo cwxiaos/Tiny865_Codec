@@ -33,9 +33,18 @@ jobs:
           export PATH=~/bin:$PATH
           mkdir -p ~/aosp && cd ~/aosp
           repo init -u https://android.googlesource.com/platform/manifest -b android-13.0.0_r74 --depth=1
-          
-          PROJECTS=$(repo list -n | awk '{print $1}' | grep -vE '^(cts/|test/|developers/|docs/|pdk/|sdk/|packages/apps/|packages/inputmethods/|packages/providers/|packages/screensavers/|packages/wallpapers/|prebuilts/android-emulator|prebuilts/check|prebuilts/devtools|prebuilts/fuchsia_sdk|prebuilts/gradle-plugin|prebuilts/jdk/jdk8|prebuilts/jdk/jdk9|prebuilts/maven_repo|prebuilts/qemu-kernel|prebuilts/sdk|prebuilts/studio|external/chromium-webview|external/deqp|external/mesa3d|external/swiftshader|external/tensorflow|external/v8|external/vulkan-validation-layers|external/webrtc|toolchain/)')
 
+          PROJECTS=$(python3 -c '
+          import xml.etree.ElementTree as ET, re
+          tree = ET.parse(".repo/manifests/default.xml")
+          skip = re.compile(r"^(cts/|test/|developers/|docs/|pdk/|sdk/|packages/apps/|packages/inputmethods/|packages/providers/|packages/screensavers/|packages/wallpapers/|prebuilts/android-emulator|prebuilts/check|prebuilts/devtools|prebuilts/fuchsia_sdk|prebuilts/gradle-plugin|prebuilts/jdk/jdk8|prebuilts/jdk/jdk9|prebuilts/maven_repo|prebuilts/qemu-kernel|prebuilts/sdk|prebuilts/studio|external/chromium-webview|external/deqp|external/mesa3d|external/swiftshader|external/tensorflow|external/v8|external/vulkan-validation-layers|external/webrtc|toolchain/)")
+          for p in tree.findall(".//project"):
+              path = p.get("path") or p.get("name")
+              if path and not skip.match(path):
+                  print(path)
+          ')
+
+          echo "Sync Count: $(echo "$PROJECTS" | wc -l)"
           echo "$PROJECTS" | xargs -n 32 repo sync -c -j$(nproc) --no-tags --no-clone-bundle
           df -h
 
