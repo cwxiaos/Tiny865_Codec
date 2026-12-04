@@ -55,6 +55,7 @@ jobs:
         run: |
           cd ~/aosp
           rm -rf art/test art/imgdiag
+          find frameworks libcore packages -name "*.bp" -exec sed -i '/unsafe_ignore_missing_latest_api:/d' {} + 2>/dev/null || true
           find frameworks libcore packages -name "*.bp" -exec sed -i '/java_sdk_library {/a \    unsafe_ignore_missing_latest_api: true,' {} + 2>/dev/null || true
           export ALLOW_MISSING_DEPENDENCIES=true
           source build/envsetup.sh
