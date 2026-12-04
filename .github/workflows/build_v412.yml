@@ -28,59 +28,15 @@ jobs:
           git config --global user.name "builder"
           git config --global user.email "builder@localhost"
 
-      - name: Sync minimal AOSP repositories for v4l2_codec2
+      - name: Sync filtered AOSP 13 source (exclude heavy test/app/sdk repos)
         run: |
           export PATH=~/bin:$PATH
           mkdir -p ~/aosp && cd ~/aosp
           repo init -u https://android.googlesource.com/platform/manifest -b android-13.0.0_r74 --depth=1
 
-          MINIMAL_PROJECTS=(
-            platform/build
-            platform/build/soong
-            platform/build/blueprint
-            platform/bionic
-            platform/external/clang
-            platform/external/compiler-rt
-            platform/external/fmtlib
-            platform/external/googletest
-            platform/external/icu
-            platform/external/jsoncpp
-            platform/external/libchrome
-            platform/external/libcxx
-            platform/external/libcxxabi
-            platform/external/libevent
-            platform/external/libyuv
-            platform/external/modp_b64
-            platform/external/protobuf
-            platform/external/zlib
-            platform/frameworks/av
-            platform/frameworks/base
-            platform/frameworks/hardware/interfaces
-            platform/frameworks/native
-            platform/hardware/interfaces
-            platform/hardware/libhardware
-            platform/prebuilts/build-tools
-            platform/prebuilts/clang/host/linux-x86
-            platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9
-            platform/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9
-            platform/prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8
-            platform/prebuilts/go/linux-x86
-            platform/prebuilts/misc
-            platform/system/core
-            platform/system/libbase
-            platform/system/libfmq
-            platform/system/libhidl
-            platform/system/libhwbinder
-            platform/system/logging
-            platform/system/media
-            platform/system/memory/libion
-            platform/system/tools/aidl
-            platform/system/tools/hidl
-            platform/system/tools/xsdc
-            platform/external/v4l2_codec2
-          )
+          PROJECTS=$(repo list -n | grep -vE '^(cts/|test/|developers/|docs/|pdk/|sdk/|packages/apps/|packages/inputmethods/|packages/providers/|packages/screensavers/|packages/wallpapers/|prebuilts/android-emulator|prebuilts/check|prebuilts/devtools|prebuilts/fuchsia_sdk|prebuilts/gradle-plugin|prebuilts/jdk/jdk8|prebuilts/jdk/jdk9|prebuilts/maven_repo|prebuilts/qemu-kernel|prebuilts/sdk|prebuilts/studio|external/chromium-webview|external/deqp|external/mesa3d|external/swiftshader|external/tensorflow|external/v8|external/vulkan-validation-layers|external/webrtc|toolchain/)')
 
-          repo sync -c -j$(nproc) --no-tags --no-clone-bundle "${MINIMAL_PROJECTS[@]}"
+          echo "$PROJECTS" | xargs -n 32 repo sync -c -j$(nproc) --no-tags --no-clone-bundle
           df -h
 
       - name: Build libv4l2_codec2_components
