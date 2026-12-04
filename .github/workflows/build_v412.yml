@@ -32,8 +32,8 @@ jobs:
         run: |
           export PATH=~/bin:$PATH
           mkdir -p ~/aosp && cd ~/aosp
-          repo init -u https://github.com/redroid-dev/manifest.git -b redroid-13.0.0 --depth=1 --partial-clone --clone-filter=blob:limit=10M
-          repo sync -c -j$(nproc) --no-tags --no-clone-bundle --optimized-fetch
+          repo init -u https://github.com/redroid-dev/redroid-manifest.git -b redroid-13.0.0 --depth=1
+          repo sync -c -j$(nproc) --no-tags --no-clone-bundle
 
       - name: Build libv4l2_codec2_components
         run: |
