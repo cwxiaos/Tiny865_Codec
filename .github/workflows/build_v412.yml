@@ -23,7 +23,7 @@ jobs:
       - name: Setup repo
         run: |
           mkdir -p ~/bin
-          curl https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
+          curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
           chmod a+x ~/bin/repo
           git config --global user.name "builder"
           git config --global user.email "builder@localhost"
@@ -32,14 +32,25 @@ jobs:
         run: |
           export PATH=~/bin:$PATH
           mkdir -p ~/aosp && cd ~/aosp
-          repo init -u https://github.com/redroid-dev/redroid-manifest.git -b redroid-13.0.0 --depth=1
+          if git ls-remote --exit-code --heads https://github.com/redroid-dev/redroid-doc.git redroid-13.0.0 >/dev/null 2>&1; then
+            repo init -u https://github.com/redroid-dev/redroid-doc.git -b redroid-13.0.0 --depth=1
+          else
+            repo init -u https://android.googlesource.com/platform/manifest -b android-13.0.0_r74 --depth=1
+          fi
           repo sync -c -j$(nproc) --no-tags --no-clone-bundle
+
+      - name: Ensure external/v4l2_codec2 exists
+        run: |
+          cd ~/aosp
+          if [ ! -d "external/v4l2_codec2" ]; then
+            git clone --depth=1 -b android-13.0.0_r74 https://android.googlesource.com/platform/external/v4l2_codec2 external/v4l2_codec2
+          fi
 
       - name: Build libv4l2_codec2_components
         run: |
           cd ~/aosp
           source build/envsetup.sh
-          lunch redroid_arm64-userdebug
+          lunch aosp_arm64-userdebug
           m libv4l2_codec2_components -j$(nproc)
 
       - name: Upload artifacts
@@ -47,5 +58,7 @@ jobs:
         with:
           name: redroid13-v4l2-libs
           path: |
+            ~/aosp/out/target/product/generic_arm64/vendor/lib64/libv4l2_codec2_common.so
+            ~/aosp/out/target/product/generic_arm64/vendor/lib64/libv4l2_codec2_components.so
             ~/aosp/out/target/product/redroid_arm64/vendor/lib64/libv4l2_codec2_common.so
             ~/aosp/out/target/product/redroid_arm64/vendor/lib64/libv4l2_codec2_components.so
